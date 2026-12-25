@@ -21,9 +21,12 @@ def check_brand(page):
     assert "Estimate AI" not in page
     assert page.count('class="evrika-mark"') == 1
     assert NAME in page.split("<body>", 1)[1]
+    assert page.count('class="evrika-caption"') == 1
+    assert "\u042d\u0412 \u2014 \u0440\u0430\u0441\u0446\u0435\u043d\u043a\u0438 \u0438 \u043a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435 \u0430\u043d\u0430\u043b\u043e\u0433\u0438" in page
     icon = re.search(r'<link rel="icon"[^>]+base64,([^"]+)"', page)
     svg = ElementTree.fromstring(b64decode(icon.group(1), validate=True))
     assert svg.tag.endswith("}svg") and svg.get("viewBox")
+    assert [p.get("id") for p in svg if p.get("id")] == ["letter-e", "letter-ve"]
 
 
 @pytest.mark.parametrize("route", ["/", "/admin", "/login", "/admin/tkp"])
