@@ -22,6 +22,7 @@ from app.services.rnmc_excel import (
     RnmcZipRowPreviewResult,
 )
 from app.services.tkp_shadow import ShadowCandidate, ShadowComparison
+from app.web.brand import BRAND_HEAD, HOME_LINK, MARK, PRODUCT_NAME
 from core.macro_workbook import load_default_macro_settings
 from core.risk import DEFAULT_PRICE_SPREAD_LIMIT, GesnException
 from core.storage.catalog import CatalogEditorPage, CatalogEditorRow, CatalogItemRecord, CatalogSource, ImportedFileRecord, ImportRowLogRecord, normalize_import_filename
@@ -578,6 +579,7 @@ def _catalog_source_label(outcome: RunAndWriteResult) -> str:
 
 def render(template_name: str, **context: str) -> str:
     text = (TEMPLATES_DIR / template_name).read_text(encoding="utf-8")
+    context.update(product_name=PRODUCT_NAME, brand_head=BRAND_HEAD, brand_home=HOME_LINK, brand_mark=MARK)
     context.setdefault("styles", STYLES)
     context.setdefault("message", "")
     context.setdefault("detail", "")
@@ -783,7 +785,7 @@ def render_admin_index() -> str:
     cards = "\n".join(_render_admin_card(section) for section in ADMIN_SECTIONS)
     return render(
         "admin.html",
-        title="\u0410\u0434\u043c\u0438\u043d\u043a\u0430 Estimate AI",
+        title="\u0410\u0434\u043c\u0438\u043d\u043a\u0430",
         subtitle="\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0430\u043c\u0438, \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430\u043c\u0438 \u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u043c\u0438 \u0430\u0432\u0442\u043e\u043f\u043e\u0434\u0431\u043e\u0440\u0449\u0438\u043a\u0430.",
         admin_nav=_render_admin_nav(active_slug=""),
         content=f'<div class="admin-grid">{cards}</div>',

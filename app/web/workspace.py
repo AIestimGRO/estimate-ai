@@ -11,6 +11,7 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 
 from app.services.postprocessing import build_postprocessed_workbook, resolve_preview_row_values
+from app.web.brand import BRAND_HEAD, MARK, PRODUCT_NAME
 from app.services.preview_metrics import resolve_generated_preview_values
 from core.storage.accounts import (
     ROLE_ADMIN,
@@ -803,7 +804,7 @@ def _nav(user) -> str:
         admin_links = f'<a href="/requests">{_escape(TEXT["my_requests"])}</a>'
     return (
         '<nav class="top-nav">'
-        '<a class="brand" href="/">Estimate AI</a>'
+        f'<a class="brand" href="/">{MARK}</a>'
         f'<a href="/jobs">{_escape(TEXT["all_jobs"] if user.role == ROLE_ADMIN else TEXT["jobs"])}</a>'
         f'<a href="/">{_escape(TEXT["new_run"])}</a>'
         f'{admin_links}'
@@ -822,15 +823,17 @@ def _page(title: str, body: str, user=None, *, script: str = "") -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_escape(title)} - Estimate AI</title>
+<title>{_escape(title)} — {PRODUCT_NAME}</title>
+{BRAND_HEAD}
 <style>
 :root{{--bg:#f5f7fb;--panel:#fff;--line:#dfe4ec;--text:#1e293b;--muted:#64748b;--accent:#2563eb;--danger:#b42318;--ok:#157f3c;--warn:#9a6700;--shadow:0 10px 30px rgba(15,23,42,.08)}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}}
 a{{color:var(--accent);text-decoration:none}}
 button,input,select,textarea{{font:inherit}}
-.top-nav{{height:58px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}}
-.top-nav .brand{{font-weight:800;color:#111827;margin-right:8px}}
+.top-nav{{height:58px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;overflow-x:auto;white-space:nowrap}}
+.top-nav .brand{{display:inline-flex;flex:none;margin-right:8px}}
+.jobs-list{{overflow-x:auto}}
 .nav-spacer{{flex:1}}
 .user-chip{{font-weight:600;color:#334155}}
 button,.button{{border:0;border-radius:9px;background:var(--accent);color:#fff;padding:9px 14px;font-weight:650;cursor:pointer}}
@@ -913,8 +916,8 @@ main{{padding:24px;max-width:1600px;margin:0 auto}}
 def _render_login(next_path: str, error: str = "") -> str:
     error_html = f'<div class="alert error">{_escape(error)}</div>' if error else ""
     body = f"""<div class="auth-wrap"><div class="auth-card">
+{MARK}
 <h1>{_escape(TEXT["login"])}</h1>
-<p class="muted">Estimate AI</p>
 {error_html}
 <form method="post" action="/login">
 <input type="hidden" name="next" value="{_escape(next_path)}">
@@ -928,6 +931,7 @@ def _render_login(next_path: str, error: str = "") -> str:
 def _render_setup(error: str = "") -> str:
     error_html = f'<div class="alert error">{_escape(error)}</div>' if error else ""
     body = f"""<div class="auth-wrap"><div class="auth-card">
+{MARK}
 <h1>{_escape(TEXT["setup"])}</h1>
 <p class="muted">Create the first administrator account. This screen closes after setup.</p>
 {error_html}
@@ -955,7 +959,7 @@ def _render_jobs(jobs, user) -> str:
     body = f"""<main>
 <div class="page-head"><div><h1>{_escape(title)}</h1><p>Saved processing workspaces and manual review history.</p></div>
 <div class="actions"><a class="button" href="/">{_escape(TEXT["new_run"])}</a></div></div>
-<div class="card"><table class="simple-table"><thead><tr>
+<div class="card jobs-list"><table class="simple-table"><thead><tr>
 <th>{_escape(TEXT["file"])}</th><th>{_escape(TEXT["owner"])}</th><th>{_escape(TEXT["rows"])}</th><th>{_escape(TEXT["matched"])}</th><th>{_escape(TEXT["risks"])}</th><th>{_escape(TEXT["status"])}</th><th></th>
 </tr></thead><tbody>{rows or '<tr><td colspan="7">No processing jobs yet.</td></tr>'}</tbody></table></div>
 </main>"""
@@ -1687,5 +1691,6 @@ def _render_requests(requests, user, selected_status: str, message: str, error: 
 
 
 def _render_message(title: str, message: str, user=None) -> str:
-    body = f"""<main><div class="card"><h1>{_escape(title)}</h1><p>{_escape(message)}</p><p><a href="/">Estimate AI</a></p></div></main>"""
+    home = PRODUCT_NAME if user is not None else MARK
+    body = f"""<main><div class="card"><h1>{_escape(title)}</h1><p>{_escape(message)}</p><p><a href="/">{home}</a></p></div></main>"""
     return _page(title, body, user)

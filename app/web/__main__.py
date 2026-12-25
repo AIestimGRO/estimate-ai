@@ -9,10 +9,11 @@ from pathlib import Path
 import uvicorn
 
 from app.web.app import create_app
+from app.web.brand import PRODUCT_NAME
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Estimate AI local web UI")
+    parser = argparse.ArgumentParser(description=f"{PRODUCT_NAME} local web UI")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--base-dir", default=None, help="working directory for uploads")
@@ -25,7 +26,7 @@ def main() -> None:
     args = parser.parse_args()
 
     url = f"http://{args.host}:{args.port}/"
-    print(f"Estimate AI web UI running at {url}")
+    print(f"{PRODUCT_NAME} web UI running at {url}")
     print("Press Ctrl+C to stop.")
 
     if not args.no_browser:

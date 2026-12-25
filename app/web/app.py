@@ -36,6 +36,7 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
+from app.web.brand import PRODUCT_NAME
 from app.web.grand_routes import install_grand_routes
 from app.web.lsr_learning_routes import install_lsr_learning_routes
 from app.services.lsr_evidence import EvidenceReport, evaluate_lsr_sources
@@ -280,7 +281,7 @@ def create_app(base_dir: str | Path | None = None) -> FastAPI:
     )
     resolved_base.mkdir(parents=True, exist_ok=True)
 
-    app = FastAPI(title="Estimate AI", docs_url=None, redoc_url=None)
+    app = FastAPI(title=PRODUCT_NAME, docs_url=None, redoc_url=None)
     app.state.app_state = AppState(base_dir=resolved_base)
     install_workspace_routes(app)
     install_lsr_learning_routes(app)

@@ -22,6 +22,7 @@ from app.services.grand_normalization import (
     load_catalog_index, normalize_rows, NormalizationSummary, CatalogIndex,
 )
 from core.grand_smeta import read_gsfx, GrandSmetaFormatError
+from app.web.brand import BRAND_HEAD, HOME_LINK, PRODUCT_NAME
 from app.web.rendering import render_error
 
 
@@ -219,7 +220,7 @@ def _grand_preview_html(token: str, rows: list[dict], region: str, error: str = 
                         rim_result: tuple[int, int] | None = None,
                         metadata: dict | None = None) -> str:
     h = escape
-    header = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ГРАНД-Смета → ОС</title><style>
+    header = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ГРАНД-Смета → ОС — {PRODUCT_NAME}</title>{BRAND_HEAD}""" + """<style>
     body{font:14px system-ui,Arial;background:#f3f6fa;color:#152a40;margin:0;padding:24px}
     main{max-width:1650px;margin:auto;background:#fff;border-radius:12px;padding:22px}
     h1{font-size:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -229,7 +230,7 @@ def _grand_preview_html(token: str, rows: list[dict], region: str, error: str = 
     td{border-bottom:1px solid #d9e1ed;padding:5px;vertical-align:top}
     td:nth-child(3) input{min-width:280px}.muted{color:#566b82}.warn{background:#fff0d1;padding:10px}
     .err{background:#ffdddd;padding:10px}button{background:#1c5b9e;color:#fff;border:0;border-radius:6px;padding:10px 13px;margin:8px 8px 0 0;cursor:pointer}
-    </style></head><body><main><h1>ГРАНД-Смета → исходная ОС</h1>"""
+    </style></head><body><main>""" + HOME_LINK + "<h1>ГРАНД-Смета → исходная ОС</h1>"
     missing_prices = sum(1 for row in rows if row.get('include', True) and _grand_positive_price(row.get('price', '')) is None)
     result = f'<p class="muted">Позиций: {len(rows)} · Без проверенной цены: {missing_prices} · Регион: {h(region)}</p>'
     if rim_result is None:

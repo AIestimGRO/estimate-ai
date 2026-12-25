@@ -8,6 +8,7 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.services.lsr_pair_export import export_verified_pairs
+from app.web.brand import BRAND_HEAD, HOME_LINK, PRODUCT_NAME
 from core.storage.connection import connect, default_database_path, init_database
 from core.storage.lsr_learning import (
     get_learning_source, get_learning_workbook, list_learning_cases,
@@ -62,8 +63,9 @@ def install_lsr_learning_routes(app: FastAPI) -> None:
                      if case['has_original_os'] else 'Оригинал ОС не сохранён')
                   + decision + '</td></tr>'))
         table = '<table border="1" cellpadding="6"><tr><th>ID</th><th>Дата</th><th>Специалист</th><th>ОС</th><th>ЛСР, шт.</th><th>Качество</th><th>Статус</th><th>Совпало</th><th>Цены</th><th>Причины проверки</th><th>Действия</th></tr>' + ''.join(lines) + '</table>'
-        return HTMLResponse('''<!doctype html><html lang="ru"><head><meta charset="utf-8">
-            <title>ЛСР ↔ ОС — проверка</title></head><body>
+        return HTMLResponse(f'''<!doctype html><html lang="ru"><head><meta charset="utf-8">
+            <title>ЛСР ↔ ОС — проверка — {PRODUCT_NAME}</title>{BRAND_HEAD}</head><body>
+            {HOME_LINK}
             <h1>Проверенные пары ЛСР и ОС</h1>
             <p><a href="/admin">К админке</a></p>
             <p><a href="/admin/lsr-learning/export">Скачать утверждённые пары (GSFX + XLSX)</a></p>

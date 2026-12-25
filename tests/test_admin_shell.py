@@ -16,7 +16,8 @@ def test_admin_index_shows_navigation(tmp_path) -> None:
         response = client.get("/admin")
 
     assert response.status_code == 200
-    assert "\u0410\u0434\u043c\u0438\u043d\u043a\u0430 Estimate AI" in response.text
+    assert "<h1>\u0410\u0434\u043c\u0438\u043d\u043a\u0430</h1>" in response.text
+    assert "\u042d\u0412-\u0440\u0438\u043a\u0430!" in response.text
     assert "/admin/sources" in response.text
     assert "/admin/imports" in response.text
     assert "/admin/risks" in response.text
